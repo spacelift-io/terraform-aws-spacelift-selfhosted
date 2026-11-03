@@ -102,6 +102,9 @@ module "rds" {
 
   availability_zones = var.availability_zones
 
+  cluster_parameters     = var.rds_cluster_parameters
+  secret_replica_regions = var.rds_secret_replica_regions
+
   db_delete_protection_enabled = var.rds_delete_protection_enabled
   backup_retention_period      = var.rds_backup_retention_period
   preferred_backup_window      = var.rds_preferred_backup_window
