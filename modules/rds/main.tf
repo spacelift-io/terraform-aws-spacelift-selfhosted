@@ -14,6 +14,10 @@ locals {
   username = local.read_credentials_from_sm ? local.credentials_from_sm[0] : var.db_username
   password = local.read_credentials_from_sm ? local.credentials_from_sm[1] : random_id.db_pw.b64_url
 
+  cluster_parameters = merge({
+    statement_timeout = { value = "120000", apply_method = "immediate" }
+  }, var.cluster_parameters)
+
   deploy_url_suffix                 = ":5432/${local.deploy_database_name}?statement_cache_capacity=0"
   deploy_database_url               = "postgres://${local.username}:${urlencode(local.password)}@${aws_rds_cluster.db_cluster.endpoint}${local.deploy_url_suffix}"
   deploy_database_read_only_url     = "postgres://${local.username}:${urlencode(local.password)}@${aws_rds_cluster.db_cluster.reader_endpoint}${local.deploy_url_suffix}"
@@ -130,6 +134,8 @@ resource "aws_rds_cluster_instance" "db_instance" {
   cluster_identifier                    = aws_rds_cluster.db_cluster.id
   identifier                            = each.value["instance_identifier"]
   instance_class                        = each.value["instance_class"]
+  availability_zone                     = each.value["availability_zone"]
+  promotion_tier                        = each.value["promotion_tier"]
   engine                                = aws_rds_cluster.db_cluster.engine
   auto_minor_version_upgrade            = var.postgres_allow_auto_minor_version_upgrade
   ca_cert_identifier                    = "rds-ca-rsa2048-g1"
@@ -160,10 +166,13 @@ resource "aws_rds_cluster_parameter_group" "spacelift" {
     create_before_destroy = true
   }
 
-  parameter {
-    apply_method = "immediate"
-    name         = "statement_timeout"
-    value        = "120000"
+  dynamic "parameter" {
+    for_each = local.cluster_parameters
+    content {
+      name         = parameter.key
+      value        = parameter.value.value
+      apply_method = parameter.value.apply_method
+    }
   }
 }
 
@@ -173,6 +182,13 @@ resource "aws_secretsmanager_secret" "conn_string" {
   recovery_window_in_days = 0
 
   region = var.region
+
+  dynamic "replica" {
+    for_each = var.secret_replica_regions
+    content {
+      region = replica.value
+    }
+  }
 }
 
 resource "aws_secretsmanager_secret_version" "conn_string" {
