@@ -104,6 +104,7 @@ module "rds" {
 
   cluster_parameters     = var.rds_cluster_parameters
   secret_replica_regions = var.rds_secret_replica_regions
+  cluster_tags           = var.rds_cluster_tags
 
   db_delete_protection_enabled = var.rds_delete_protection_enabled
   backup_retention_period      = var.rds_backup_retention_period

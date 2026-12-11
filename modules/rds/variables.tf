@@ -202,3 +202,10 @@ variable "secret_replica_regions" {
   default     = []
   nullable    = false
 }
+
+variable "cluster_tags" {
+  type        = map(string)
+  description = "Tags to apply to the Aurora regional cluster."
+  default     = {}
+  nullable    = false
+}

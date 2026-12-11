@@ -93,6 +93,7 @@ resource "aws_rds_cluster" "db_cluster" {
   backup_retention_period = var.backup_retention_period
   preferred_backup_window = var.preferred_backup_window
   copy_tags_to_snapshot   = true
+  tags                    = var.cluster_tags
   skip_final_snapshot     = true
 
   enabled_cloudwatch_logs_exports       = var.enabled_cloudwatch_logs_exports

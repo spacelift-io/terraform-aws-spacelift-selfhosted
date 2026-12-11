@@ -251,6 +251,12 @@ variable "rds_secret_replica_regions" {
   default     = []
 }
 
+variable "rds_cluster_tags" {
+  type        = map(string)
+  description = "Tags to apply to the Aurora regional cluster."
+  default     = {}
+}
+
 variable "rds_preferred_backup_window" {
   type        = string
   description = "Daily time range during which automated backups are created if automated backups are enabled using the rds_backup_retention_period parameter."
